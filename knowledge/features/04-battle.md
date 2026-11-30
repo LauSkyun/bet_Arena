@@ -31,3 +31,5 @@
 规则 10、11、12 依次加入治疗、范围伤害、爆虫自爆。在途局按开局规则。复测同拍治疗和自爆要核可扣生命、实际治疗、自耗和当拍进度。第 32 局从 36 秒比分定在蓝 34 比红 22，40 秒仍拆掉红方 3-5 兵营，主基地均在。保留完整战局包按帧检查，并用封盘数据重算对照。
 
 [适用需求](../../requirements/04-battle/requirement.md) · [独立复核](../../testing/runs/2026-11-25-victory-reason-independent.md) · [相关用例](../../testing/README.md#v21-地面版)
+
+规则 6 基准档的等投入单营、护卫接敌和混搭镜像行为见[九局对照](../../testing/runs/2026-11-30-unit-roles-equal-investment.md)。

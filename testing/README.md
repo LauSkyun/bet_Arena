@@ -2,6 +2,10 @@
 
 [用例编写规范](case-writing-standard.md) · [需求索引](../requirements/README.md) · [功能知识](../knowledge/README.md)
 
+## 基准兵种职责
+
+[规则 6 三档整局复测与复跑脚本](runs/2026-11-30-unit-roles-equal-investment.md)
+
 ## V2.1 地面版
 
 [整局需求分析](analysis/milestone-v21.md) · [整局 XMind](cases/milestone-v21.xmind) · [整局联调](runs/2026-11-25-milestone-v21-independent.md)
