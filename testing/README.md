@@ -44,7 +44,7 @@
 
 ## GM 多人下注模拟
 
-[需求与复验结果](runs/2026-11-27-gm-multiplayer-independent.md) · [XMind 用例](cases/gm-multiplayer-2026-11-27.xmind)
+[需求](../requirements/10-gm-multiplayer/requirement.md) · [XMind 用例](cases/gm-multiplayer-2026-11-27.xmind) · [独立验收](runs/2026-11-27-gm-multiplayer-independent.md) · [白名单权限复验](#账号-gm-面板)
 
 ## 同局多人奖池结算
 

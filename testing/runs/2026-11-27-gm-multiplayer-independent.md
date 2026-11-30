@@ -1,6 +1,6 @@
 # GM 多人下注模拟独立验收
 
-2026-11-27，功能卡 #57。[需求 v0.1](../../requirements/10-gm-multiplayer/requirement.md) · [用例](../cases/gm-multiplayer-2026-11-27.xmind)。独验候选 24682b3，合入 develop 的运行版本 eaf1d64。候选与合并结果分别跑完 130 项 Node 测试，全部通过。
+2026-11-27，功能卡 #57。[验收时的需求 v0.1](https://github.com/LauSkyun/bet_Arena/blob/eaf1d640da7b70f1afa0742d3e64f21124cdc4b7/requirements/10-gm-multiplayer/requirement.md) · [当前需求](../../requirements/10-gm-multiplayer/requirement.md) · [用例](../cases/gm-multiplayer-2026-11-27.xmind)。独验候选 24682b3，合入 develop 的运行版本 eaf1d64。候选与合并结果分别跑完 130 项 Node 测试，全部通过。
 
 | 用例 | 实测结果 |
 | --- | --- |
