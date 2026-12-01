@@ -4,7 +4,7 @@
 
 ## 基准兵种职责
 
-[规则 6 三档整局复测与复跑脚本](runs/2026-11-30-unit-roles-equal-investment.md)
+[模块 07 复测方案](../requirements/07-unit-roles/requirement.md#5-复测方案) · [XMind 用例 IT6-07-04 至 06](cases/unit-roles-sc-board-2026-11-24.xmind) · [九局镜像结果与复跑脚本](runs/2026-11-30-unit-roles-equal-investment.md)
 
 ## V2.1 地面版
 
