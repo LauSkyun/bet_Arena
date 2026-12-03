@@ -1,6 +1,6 @@
 # 同局多人奖池结算独立验收
 
-2026-11-27，功能卡 #56。[需求 v0.1](../../requirements/09-player-pool/requirement.md) · [奖池 XMind](../cases/player-pool-2026-11-27.xmind) · [同局多人账号](../../requirements/08-shared-arena/requirement.md) · [功能知识](../../knowledge/features/08-shared-arena.md)
+2026-11-27，功能卡 #56。[需求 v0.1](../../requirements/09-player-pool/requirement.md) · [奖池 XMind](../cases/player-pool-2026-11-27.xmind) · [同局多人账号](../../requirements/08-shared-arena/requirement.md) · [奖池结算规则 2](../../knowledge/features/05-settlement.md#同局多人奖池结算规则-2)
 
 候选链：`b0e782a` 未过（旧库续轮、封盘回报率、观战与退款明细三项）→ `ddd9009` 三项已修、另抓到平局随机抖动与开盘倍率仍按本人实扣 → `21662c4` 固定赛果种子 → `0a31d47` 开盘与下载改用公共实扣。最终候选 `0a31d47` 单独跑 120 项 Node 全过，合入 develop `6e3b6be`。验收全程用隔离 SQLite 与真实 HTTP 入口，未用线上库。
 
