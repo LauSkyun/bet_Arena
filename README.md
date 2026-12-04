@@ -2,13 +2,13 @@
 
 ## V2.1 地面试玩
 
-匿名地面整局已通过 #game研讨会:#48 体验，固定版本为 [`v2.1.0`](https://github.com/LauSkyun/bet_Arena/tree/v2.1.0)。包含 19 种地面兵、完整战局包和 GM 导入重播。工作脑的匿名试玩入口为 <http://localhost:8766/arena-v21/>。
+匿名地面整局已通过 #game研讨会:#48 体验，固定版本为 [`v2.1.0`](https://github.com/LauSkyun/bet_Arena/tree/v2.1.0)。包含 19 种地面兵、完整战局包和 GM 导入重播。按[本机启动](#本机启动)运行该版后，在同一台电脑打开 <http://127.0.0.1:8766/> 即可匿名试玩。
 
 [项目指引](AGENTS.md) · [当前玩法](requirements/overview.md#5-v21-地面版与验收入口) · [测试档案](testing/README.md) · [功能知识](knowledge/README.md)
 
 ## 同局多人内测
 
-[`v2.1.1`](https://github.com/LauSkyun/bet_Arena/tree/v2.1.1) 在地面版基础上发布同局多人、账号历史、奖池和白名单账号 GM 设置。在该版本根目录用 Node.js 24 运行 `node server/http.mjs`，默认入口 <http://localhost:8780/>。输入同一试玩用户名可续接余额与历史。[启动说明](requirements/08-shared-arena/implementation.md) · [整合版测试档案](testing/README.md#v211-多人奖池整合版)
+[`v2.1.1`](https://github.com/LauSkyun/bet_Arena/tree/v2.1.1) 在地面版基础上发布同局多人、账号历史、奖池和白名单账号 GM 设置。使用工作脑已有的多人实例时，在工作脑上打开 <http://127.0.0.1:8798/> 登录。自行部署时，在该版本根目录用 Node.js 24 运行 `node server/http.mjs`，默认入口为 <http://localhost:8780/>。输入同一试玩用户名可续接余额与历史。[启动说明](requirements/08-shared-arena/implementation.md) · [整合版测试档案](testing/README.md#v211-多人奖池整合版)
 
 ## 已发布的 V1.1.0
 
@@ -23,10 +23,10 @@
 
 ## 本机启动
 
-以下静态启动命令以历史标签 `v1.1.0` 为例。按已发布地面版复现时，将克隆标签换成 `v2.1.0`。
+以下命令启动匿名地面版 `v2.1.0`。复现历史静态版时，将克隆标签换成 `v1.1.0`。
 
 ```sh
-git clone --branch v1.1.0 --depth 1 https://github.com/LauSkyun/bet_Arena.git
+git clone --branch v2.1.0 --depth 1 https://github.com/LauSkyun/bet_Arena.git
 cd bet_Arena
 ```
 
