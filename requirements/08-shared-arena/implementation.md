@@ -9,7 +9,7 @@
 
 ## 可运行入口
 
-在项目根目录用 Node 24 LTS 启动，然后访问 [多人试玩](http://localhost:8780/) 。
+工作脑已有实例的登录地址见[同局多人内测](../../README.md#同局多人内测)。自行部署时，在项目根目录用 Node 24 LTS 执行下列命令，再从同一台电脑打开 [http://localhost:8780/](http://localhost:8780/)。
 
 ```sh
 node server/http.mjs
@@ -21,7 +21,7 @@ node server/http.mjs
 
 - `server/shared-arena.mjs` 使用 SQLite 写事务协调当前轮次、账号扣点、请求回执以及结算。结算时保存封盘阵容和公共帧，导出时填入当前账号的投入和结算。公共轮次和本地匿名试玩使用同一套战斗与结算规则。
 - `server/http.mjs` 提供账号、状态、下注、历史和战局包接口。服务端签发 30 天有效的会话，页面登录后将会话保存在当前标签的 `sessionStorage`，由该标签的请求携带。退出撤销当前会话。`/arena/` 与匿名页共用棋盘和下注界面，从服务端更新。`/history/` 每页显示最多 20 条已结算的个人记录。
-- [Linux HTTP、SQLite 和 Windows Edge 开发自测](../../testing/runs/2026-11-25-shared-arena.md)。独立验收待 Cindy 使用原卡分节点执行。
+- 11 月 25 日完成公共轮次、个人历史及同浏览器双标签的独立验收，11 月 27 日 kaikai 在 #game研讨会:#44 确认双标签体验通过。[开发自测](../../testing/runs/2026-11-25-shared-arena.md) · [IT22-08-01 至 07 独立验收](../../testing/runs/2026-11-25-shared-arena-independent.md) · [IT22-08-08 双标签复验](../../testing/runs/2026-11-25-shared-arena-tab-session-independent.md)
 
 历史与下载使用当前标签的会话。页面恢复可见时重新查询该会话。待确认下注仅会在本页账号匹配时重试。升级后原登录页须重新输入原用户名，原 SQLite 的 UID、余额、下注、结算与档案可直接续用。[独立登录开发复测](../../testing/runs/2026-11-25-shared-arena.md#同浏览器标签独立登录复测)
 
