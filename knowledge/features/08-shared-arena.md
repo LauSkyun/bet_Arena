@@ -12,7 +12,9 @@
 
 ## dev 多人下注模拟
 
-GM 保存的配置从下一轮生效。陪练投入进入公共奖池，赢款进入模拟账本；个人下载用来源和强化效果还原陪练投入。升级已开盘的旧轮时维持其原规则。跨轮恢复按计划时点交错处理陪练和系统投入。[模块需求](../../requirements/10-gm-multiplayer/requirement.md) · [独立验收](../../testing/runs/2026-11-27-gm-multiplayer-independent.md)
+GM 保存的配置从下一新建轮次生效。升级时已开盘的旧轮维持原规则。跨轮恢复按计划时点交错处理陪练和系统投入。陪练在奖池轮参与分配，在旧倍率轮按封盘倍率结算，入账都记在模拟账本。[模块需求](../../requirements/10-gm-multiplayer/requirement.md) · [独立验收](../../testing/runs/2026-11-27-gm-multiplayer-independent.md)
+
+核对同一时点的个人下载时，先看 `stakes` 确认本人红蓝实扣，再比 `totals` 和 `rates`。后两项应在不同账号间一致。总投包含系统参照投入，奖池排除这一部分。观战者在当轮能看到公共结果，两侧本人实扣为 0，续轮后没有该局个人历史。[战局包字段](../../requirements/10-gm-multiplayer/requirement.md#5-导出与验收) · [三账号下载对照](../../testing/runs/2026-11-27-gm-multiplayer-independent.md#gm57-05-同轮三账号下载对照)
 
 ## 账号 GM 设置
 

@@ -48,12 +48,12 @@
 
 ## GM 多人下注模拟
 
-[需求](../requirements/10-gm-multiplayer/requirement.md) · [XMind 用例](cases/gm-multiplayer-2026-11-27.xmind) · [独立验收](runs/2026-11-27-gm-multiplayer-independent.md) · [白名单权限复验](#账号-gm-面板)
+[需求](../requirements/10-gm-multiplayer/requirement.md) · [实现记录](../requirements/10-gm-multiplayer/implementation.md) · [GM57-01 至 05](cases/gm-multiplayer-2026-11-27.xmind) · [独立验收](runs/2026-11-27-gm-multiplayer-independent.md) · [同轮三账号下载对照](runs/2026-11-27-gm-multiplayer-independent.md#gm57-05-同轮三账号下载对照) · [白名单权限复验](#账号-gm-面板)
 
 ## 同局多人奖池结算
 
-[需求](../requirements/09-player-pool/requirement.md) · [奖池 XMind](cases/player-pool-2026-11-27.xmind) · [独立验收](runs/2026-11-27-player-pool-independent.md)
+[需求](../requirements/09-player-pool/requirement.md) · [实现记录](../requirements/09-player-pool/implementation.md) · [奖池 XMind](cases/player-pool-2026-11-27.xmind) · [独立验收](runs/2026-11-27-player-pool-independent.md)
 
 ## 账号 GM 面板
 
-[需求](../requirements/11-gm-panel/requirement.md) · [面板 XMind](cases/account-gm-2026-11-27.xmind) · [独立验收](runs/2026-11-27-account-gm-independent.md)
+[需求](../requirements/11-gm-panel/requirement.md) · [实现记录](../requirements/11-gm-panel/implementation.md) · [面板 XMind](cases/account-gm-2026-11-27.xmind) · [独立验收](runs/2026-11-27-account-gm-independent.md)
