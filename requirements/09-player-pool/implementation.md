@@ -20,9 +20,9 @@
 - Node 24.22.1 在项目根运行 `node --test prototype-playtest/*.test.mjs server/*.test.mjs`，141 项通过。[服务回归](../../server/gm-multiplayer.test.mjs)含红蓝胜方互换、拆单重试、陪练先押、截止拒单、旧轮跨轮恢复及三账号核账。
 - 用 `b0dca0f` 的服务建立独立 SQLite，种子 6，第 2 轮真人和陪练各押红 100、另一人押蓝 100。分别在开盘、封盘、已落账、已续轮后用本分支重开。原轮真人 148、陪练 147，旧历史及下载不补新字段，下一新建奖池轮为规则 3。
 - 通过 `createArenaServer` 启动隔离实例，用 Chromium 158 三个标签登录，种子 42、第 2 轮红 81 蓝 93 加三名各押 100 的陪练。三页及三份下载均为抽成 9、可分 172、未发 2。蓝方真人历史入账 147，净增 54，余额 10054。两名蓝方陪练各得 158，另一名得 0。实扣 474 = 入账 463 + 抽成 9 + 未发 2。
-- 未更改现有试玩服务或账号库。独立验收另见 #game研讨会:#59。
+- 未更改现有试玩服务或账号库。[独立验收与旧库对照](../../testing/runs/2026-12-15-player-pool-floor.md)见 #game研讨会:#59。
 
 ## 验收与复测
 
-- [IT24-09-01 至 05](../../testing/cases/player-pool-2026-11-27.xmind)覆盖双边、观战、退款、非整除分配和旧库续轮。[独立验收及结算复核](../../testing/runs/2026-11-27-player-pool-independent.md)保留首轮返工、合入版本和余数样例。
-- [奖池函数测试](../../prototype-playtest/settlement-pool.test.mjs)核对分配与守恒。[同局服务测试](../../server/shared-arena.test.mjs)核对公共回报率、个人历史和下载。[功能知识](../../knowledge/features/05-settlement.md#同局多人奖池结算规则-2)
+- [IT24-09-01 至 08](../../testing/cases/player-pool-2026-11-27.xmind)覆盖双边、观战、退款、非整除分配、拆单合并和旧库续轮。[独立验收及结算复核](../../testing/runs/2026-11-27-player-pool-independent.md)保留首轮返工、合入版本和余数样例。
+- [奖池函数测试](../../prototype-playtest/settlement-pool.test.mjs)核对分配与守恒。[同局服务测试](../../server/shared-arena.test.mjs)核对公共回报率、个人历史和下载。[功能知识](../../knowledge/features/05-settlement.md#同局多人奖池结算规则-3)

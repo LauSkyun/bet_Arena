@@ -1,6 +1,8 @@
 # 同局多人奖池结算独立验收
 
-2026-11-27，功能卡 #56。[需求 v0.1](../../requirements/09-player-pool/requirement.md) · [奖池 XMind](../cases/player-pool-2026-11-27.xmind) · [同局多人账号](../../requirements/08-shared-arena/requirement.md) · [奖池结算规则 2](../../knowledge/features/05-settlement.md#同局多人奖池结算规则-2)
+2026-11-27，功能卡 #56。[需求 v0.1](https://github.com/LauSkyun/bet_Arena/blob/b0dca0f83627d2a93cda4a1a2408a40478a8efd3/requirements/09-player-pool/requirement.md) · [原奖池 XMind](https://github.com/LauSkyun/bet_Arena/blob/b0dca0f83627d2a93cda4a1a2408a40478a8efd3/testing/cases/player-pool-2026-11-27.xmind) · [同局多人账号](../../requirements/08-shared-arena/requirement.md) · [奖池结算规则 2](../../knowledge/features/05-settlement.md#同局多人奖池结算规则-2)
+
+以下记录适用于规则 2。2026 年 12 月 15 日后新奖池轮的分配方式见[规则 3 独立复验](2026-12-15-player-pool-floor.md)。
 
 候选链：`b0e782a` 未过（旧库续轮、封盘回报率、观战与退款明细三项）→ `ddd9009` 三项已修、另抓到平局随机抖动与开盘倍率仍按本人实扣 → `21662c4` 固定赛果种子 → `0a31d47` 开盘与下载改用公共实扣。最终候选 `0a31d47` 单独跑 120 项 Node 全过，合入 develop `6e3b6be`。验收全程用隔离 SQLite 与真实 HTTP 入口，未用线上库。
 

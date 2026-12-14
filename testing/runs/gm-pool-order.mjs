@@ -1,5 +1,5 @@
-// GM57-06：用相同的两次胜方下注，对比第二名参与者是真人或陪练时的余点归属。
-// 守恒、重试、重启、个人历史和纯真人顺序都可断言。混合组单独报告与首次确认顺序的差异。
+// GM57-06：真人或陪练押中同样的份额，规则 3 下互换先后都不补点。
+// 逐人检查余额、历史和下载。混合组还核对观战者的公共余点与陪练的模拟入账。
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -49,12 +49,17 @@ async function observe({ seed, winner, partnerMs, playerMs, bot, reopen }) {
 
   const session = async user => (await request('state', user)).session;
   const download = user => request('archive?round=2&download=1', user);
-  async function checkAccount(user) {
+  async function checkAccount(user, credit) {
     const { round, balance } = await session(user);
     const history = await request('history', user);
     assert.deepEqual(history.entries, [round.result]);
     assert.deepEqual((await download(user)).battle_log.settlement, round.result);
-    assert.equal(balance, 9900 + round.result.credit);
+    assert.equal(round.result.settlementRules, 3);
+    assert.equal(round.result.credit, credit);
+    assert.equal(round.result.net, credit - 100);
+    assert.equal(round.result.pool.undistributed, 1);
+    assert.equal(balance, 9900 + credit);
+    assert.equal(round.result.balanceAfter, balance);
     return round.result.credit;
   }
 
@@ -101,6 +106,7 @@ async function observe({ seed, winner, partnerMs, playerMs, bot, reopen }) {
 
     advanceTo(timeline(second).lock + 1);
     const sealed = await round();
+    assert.equal(sealed.snapshot.settlementRules, 3);
     assert.equal(sealed.snapshot.rates[winner], 147);
     advanceTo(timeline(sealed).finish);
     const doc = await download(a);
@@ -110,25 +116,32 @@ async function observe({ seed, winner, partnerMs, playerMs, bot, reopen }) {
     assert.equal(result.pool[loser], 100);
     assert.equal(result.pool.rake, 5);
     assert.equal(result.pool.distributable, 95);
-    const playerCredit = await checkAccount(a);
-    assert.equal(await checkAccount(b), 0);
+    assert.equal(result.pool.principal, 100);
+    assert.equal(result.pool.share, 47);
+    const playerCredit = await checkAccount(a, 147);
+    await checkAccount(b, 0);
     if (bot) {
       assert.deepEqual((await request('history', c)).entries, []);
+      const viewer = await session(c);
+      assert.equal(viewer.balance, 10000);
+      assert.equal(viewer.round.result.credit, 0);
+      assert.deepEqual(viewer.round.result.pool, { ...result.pool, principal: 0, share: 0 });
+      assert.deepEqual((await download(c)).battle_log.settlement, viewer.round.result);
       assert.equal(doc.sim.length, 1);
       assert.equal(doc.sim[0].side, winner);
     }
-    const partnerCredit = bot ? doc.sim[0].credit : await checkAccount(c);
-    assert.deepEqual([playerCredit, partnerCredit].sort((x, y) => x - y), [147, 148]);
-    assert.equal(playerCredit + partnerCredit + result.pool.rake, 300);
-    const byTime = playerMs < partnerMs ? 148 : 147;
-    if (!bot) assert.equal(playerCredit, byTime);
+    const partnerCredit = bot ? doc.sim[0].credit : await checkAccount(c, 147);
+    assert.equal(partnerCredit, 147);
+    const { rake, undistributed } = result.pool;
+    assert.equal(playerCredit + partnerCredit + rake + undistributed, 300);
     advanceTo(timeline(sealed).next + 1);
     assert.equal((await round()).number, 3);
     const past = await download(a);
     assert.deepEqual(past.battle_log.settlement, result);
     assert.deepEqual(past.sim, doc.sim);
     assert.equal((await session(a)).balance, result.balanceAfter);
-    return { playerCredit, partnerCredit, balance: result.balanceAfter, byTime, matchesTimeOrder: playerCredit === byTime };
+    assert.equal((await round()).settlementRules, 3);
+    return { playerCredit, partnerCredit, balance: result.balanceAfter, rake, undistributed };
   } finally {
     await stop();
     rmSync(folder, { recursive: true, force: true });
@@ -147,4 +160,4 @@ for (const [seed, winner, partnerMs] of [[6, 'red', 1557], [14, 'blue', 2082]]) 
     }
   }
 }
-console.log(JSON.stringify({ node: process.version, runs, differences: runs.filter(r => !r.matchesTimeOrder).length }, null, 2));
+console.log(JSON.stringify({ node: process.version, runs }, null, 2));
