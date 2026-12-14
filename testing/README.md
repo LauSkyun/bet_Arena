@@ -48,7 +48,7 @@
 
 ## GM 多人下注模拟
 
-[需求](../requirements/10-gm-multiplayer/requirement.md) · [实现记录](../requirements/10-gm-multiplayer/implementation.md) · [GM57-01 至 05](cases/gm-multiplayer-2026-11-27.xmind) · [独立验收](runs/2026-11-27-gm-multiplayer-independent.md) · [同轮三账号下载对照](runs/2026-11-27-gm-multiplayer-independent.md#gm57-05-同轮三账号下载对照) · [白名单权限复验](#账号-gm-面板)
+[需求](../requirements/10-gm-multiplayer/requirement.md) · [实现记录](../requirements/10-gm-multiplayer/implementation.md) · [GM57-01 至 06](cases/gm-multiplayer-2026-11-27.xmind) · [独立验收](runs/2026-11-27-gm-multiplayer-independent.md) · [同轮三账号下载对照](runs/2026-11-27-gm-multiplayer-independent.md#gm57-05-同轮三账号下载对照) · [真人与陪练平分奖池（顺序待确认）](runs/2026-11-27-gm-multiplayer-independent.md#gm57-06-真人与陪练平分奖池) · [白名单权限复验](#账号-gm-面板)
 
 ## 同局多人奖池结算
 

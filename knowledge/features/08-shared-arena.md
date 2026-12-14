@@ -16,6 +16,8 @@ GM 保存的配置从下一新建轮次生效。升级时已开盘的旧轮维�
 
 核对同一时点的个人下载时，先看 `stakes` 确认本人红蓝实扣，再比 `totals` 和 `rates`。后两项应在不同账号间一致。总投包含系统参照投入，奖池排除这一部分。观战者在当轮能看到公共结果，两侧本人实扣为 0，续轮后没有该局个人历史。[战局包字段](../../requirements/10-gm-multiplayer/requirement.md#5-导出与验收) · [三账号下载对照](../../testing/runs/2026-11-27-gm-multiplayer-independent.md#gm57-05-同轮三账号下载对照)
 
+真人与陪练同时押中且分成余数相同时，按[两种下注顺序](05-settlement.md#真人与陪练余数相同)核对最后 1 点的归属。[GM57-06 对照与复跑脚本](../../testing/runs/2026-11-27-gm-multiplayer-independent.md#gm57-06-真人与陪练平分奖池)
+
 ## 账号 GM 设置
 
 试玩服务用 `ARENA_GM_USERS` 配置管理员账号。竞技场里的「GM 设置」沿用当前标签的账号。直接打开 `/gm/` 时，先在该标签登录，随后会返回面板。白名单账号可改下一轮的结算和陪练设置，普通账号看到只读摘要。设置从下一轮起对服务内所有玩家生效。[模块需求](../../requirements/11-gm-panel/requirement.md) · [独立复验](../../testing/runs/2026-11-27-account-gm-independent.md)
