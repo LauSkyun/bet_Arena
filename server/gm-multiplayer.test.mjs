@@ -66,7 +66,7 @@ test('bots enter the pool; human balance and history stay isolated; download mar
     assert.equal(sealed.snapshot.teams.blue.total, 300);
     nowRef.value = timeline(sealed).finish;
     const result = arena.state(human.token).session.round.result;
-    assert.equal(result.settlementRules, 2);
+    assert.equal(result.settlementRules, 3);
     // player pool (system excluded): red 200 (human+1 bot), blue 200 (2 bots).
     assert.deepEqual({ red: result.pool.red, blue: result.pool.blue }, { red: 200, blue: 200 });
     if (result.winner === 'red') {
@@ -314,4 +314,111 @@ test('per-event effect attribution is identical for continuous ticks and jump ca
     } finally { arena.close(); }
   }
   assert.deepEqual(run(true), run(false), 'continuous and catch-up must interleave events identically');
+});
+
+test('rule 3 uses individual shares in history, bot ledger and spectator result after restart', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pool-floor-'));
+  const file = join(dir, 'arena.sqlite');
+  const now = { value: 100_000 };
+  const options = { ...opts(now), gmUsers: ['Alpha'] };
+  let arena = openArena(file, options);
+  t.after(() => { arena.close(); rmSync(dir, { recursive: true, force: true }); });
+  const a = arena.login('Alpha'), b = arena.login('Beta'), watch = arena.login('Watch');
+  assert.equal(arena.configureAs(a.token, config).roundNumber, 2);
+  const second = toRound2(arena, a, now);
+  for (const [user, side, amount] of [[a, 'red', 81], [b, 'blue', 93]]) {
+    const request = { sessionId: user.account.uid, roundNumber: 2, side, requestId: 'stake', amount };
+    assert.equal(arena.bet(user.token, request).receipt.amount, amount);
+  }
+  now.value = timeline(second).lock;
+  const sealed = arena.state(watch.token).session.round;
+  assert.equal(sealed.snapshot.settlementRules, 3);
+  assert.deepEqual(sealed.snapshot.rates, { red: 254, blue: 158 });
+  now.value = timeline(sealed).finish;
+  for (const restart of [false, true]) {
+    if (restart) {
+      arena.close();
+      arena = openArena(file, options);
+    }
+    for (const [user, credit, balance] of [[a, 0, 9919], [b, 147, 10054], [watch, 0, 10000]]) {
+      const { round, balance: actual } = arena.state(user.token).session;
+      const { pool, winner } = round.result;
+      assert.equal(winner, 'blue');
+      assert.equal(actual, balance);
+      assert.equal(round.result.credit, credit);
+      assert.deepEqual([pool.red, pool.blue, pool.rake, pool.distributable, pool.undistributed], [181, 293, 9, 172, 2]);
+      assert.deepEqual([pool.principal, pool.share, pool.refund], user === b ? [93, 54, 0] : [0, 0, 0]);
+      const { battle_log, sim } = arena.archive(user.token, 2).archive;
+      assert.deepEqual(battle_log.settlement, round.result);
+      assert.deepEqual(sim.map(bot => bot.credit).sort((x, y) => x - y), [0, 158, 158]);
+      assert.deepEqual(arena.history(user.token).entries, user === watch ? [] : [round.result]);
+    }
+  }
+  now.value = timeline(sealed).next;
+  assert.equal(arena.state(b.token).session.balance, 10054);
+  assert.equal(arena.archive(b.token, 2).archive.battle_log.settlement.pool.undistributed, 2);
+  assert.equal(arena.archive(watch.token, 2).archive, null);
+});
+
+test('split bets floor once per account, including when a bot confirmed first', () => {
+  for (const [seed, winner] of [[6, 'red'], [14, 'blue']]) {
+    const now = { value: 100_000 };
+    const arena = openArena(':memory:', { ...opts(now), seed });
+    try {
+      arena.configure('gm-secret', { ...config, botCount: 1 });
+      const split = arena.login('Split'), other = arena.login('Other');
+      const second = toRound2(arena, split, now);
+      const bet = (user, side, amount, requestId) => arena.bet(user.token, {
+        sessionId: user.account.uid, roundNumber: 2, side, amount, requestId,
+      });
+      now.value = second.startedAt + 100;
+      bet(other, winner === 'red' ? 'blue' : 'red', 100, 'lost');
+      now.value = second.startedAt + 3800;
+      bet(split, winner, 50, 'one');
+      assert.equal(bet(split, winner, 50, 'one').replayed, true);
+      bet(split, winner, 50, 'two');
+      now.value = timeline(second).lock;
+      assert.match(bet(split, winner, 50, 'late').error, /截止/);
+      const sealed = arena.state(split.token).session.round;
+      now.value = timeline(sealed).finish;
+      const { battle_log: { settlement }, sim } = arena.archive(split.token, 2).archive;
+      assert.equal(settlement.winner, winner);
+      assert.deepEqual([settlement.pool.share, settlement.credit, sim[0].credit], [47, 147, 147]);
+      assert.deepEqual([settlement.pool.rake, settlement.pool.undistributed], [5, 1]);
+    } finally { arena.close(); }
+  }
+});
+
+test('reopening a rule 2 pool keeps its old bonus and switches only the next round to rule 3', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pool-upgrade-'));
+  const file = join(dir, 'arena.sqlite');
+  const now = { value: 100_000 };
+  const options = { ...opts(now), seed: 6 };
+  let arena = openArena(file, options);
+  t.after(() => { arena.close(); rmSync(dir, { recursive: true, force: true }); });
+  arena.configure('gm-secret', { ...config, botCount: 1 });
+  const a = arena.login('Winner'), b = arena.login('Loser');
+  const second = toRound2(arena, a, now);
+  now.value = second.startedAt + 100;
+  arena.bet(b.token, { sessionId: b.account.uid, roundNumber: 2, side: 'blue', amount: 100, requestId: 'blue' });
+  now.value = second.startedAt + 3800;
+  arena.bet(a.token, { sessionId: a.account.uid, roundNumber: 2, side: 'red', amount: 100, requestId: 'red' });
+  arena.close();
+  // Recreate the session and open-round version markers used before the upgrade.
+  const db = new DatabaseSync(file);
+  db.exec("UPDATE arena SET data = json_set(data, '$.settlementRules', 2, '$.round.settlementRules', 2)");
+  db.close();
+  arena = openArena(file, options);
+  now.value = timeline(second).lock;
+  const sealed = arena.state(a.token).session.round;
+  assert.equal(sealed.snapshot.settlementRules, 2);
+  now.value = timeline(sealed).next;
+  const { round, previous, balance } = arena.state(a.token).session;
+  assert.equal(round.settlementRules, 3);
+  assert.equal(round.gmConfig.settlementMode, 2);
+  assert.equal(previous.settlementRules, 2);
+  assert.equal('undistributed' in previous.pool, false);
+  const archive = arena.archive(a.token, 2).archive;
+  assert.deepEqual([previous.credit, archive.sim[0].credit, balance], [148, 147, 10048]);
+  assert.deepEqual(archive.battle_log.settlement, previous);
 });

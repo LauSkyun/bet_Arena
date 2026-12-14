@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 对应需求 | [08-shared-arena v0.2](requirement.md) |
+| 对应需求 | [08-shared-arena v0.3](requirement.md) |
 | 实现范围 | HTTP 试玩服务、SQLite、普通竞技场账号入口、个人历史和 GM 文件导入 |
 | 分支 | `feat/44-shared-arena`，开发自测见运行记录 |
 | 日期 | 2026-11-25 |
@@ -19,7 +19,7 @@ node server/http.mjs
 
 ## 实现与验收
 
-- `server/shared-arena.mjs` 使用 SQLite 写事务协调当前轮次、账号扣点、请求回执以及结算。结算时保存封盘阵容和公共帧，导出时填入当前账号的投入和结算。11 月 25 日首版账号轮次与匿名试玩共用旧倍率结算。接入奖池后，账号新局默认使用规则 2，按[当轮规则](requirement.md#2-同局流程)入账。匿名 V2.1 沿用旧倍率，两种入口共用地面战斗规则。
+- `server/shared-arena.mjs` 使用 SQLite 写事务协调当前轮次、账号扣点、请求回执以及结算。结算时保存封盘阵容和公共帧，导出时填入当前账号的投入和结算。11 月 25 日首版账号轮次与匿名试玩共用旧倍率结算。接入奖池时使用规则 2。#59 后新建奖池轮使用规则 3，已开轮次按原版本入账。[版本与个人历史](../09-player-pool/implementation.md#一轮如何结算)匿名 V2.1 沿用旧倍率，两种入口共用地面战斗规则。
 - `server/http.mjs` 提供账号、状态、下注、历史和战局包接口。服务端签发 30 天有效的会话，页面登录后将会话保存在当前标签的 `sessionStorage`，由该标签的请求携带。退出撤销当前会话。`/arena/` 与匿名页共用棋盘和下注界面，从服务端更新。`/history/` 每页显示最多 20 条已结算的个人记录。
 - 11 月 25 日完成公共轮次、个人历史及同浏览器双标签的独立验收，11 月 27 日 kaikai 在 #game研讨会:#44 确认双标签体验通过。[开发自测](../../testing/runs/2026-11-25-shared-arena.md) · [IT22-08-01 至 07 独立验收](../../testing/runs/2026-11-25-shared-arena-independent.md) · [IT22-08-08 双标签复验](../../testing/runs/2026-11-25-shared-arena-tab-session-independent.md)
 

@@ -8,7 +8,7 @@ const readonly = element('readonly');
 
 function summary(config) {
   if (!config) return '';
-  const mode = config.settlementMode === 2 ? '奖池（只计玩家实扣）' : '旧倍率';
+  const mode = config.settlementMode === 2 ? '奖池（只计玩家实扣，分成逐人向下取整）' : '旧倍率';
   const bots = config.botEnabled ? '开启' : '关闭';
   return `当前配置（只读）· 结算模式：${mode}；模拟多人下注：${bots}；陪练人数：${config.botCount ?? 3}；每人金额：${config.minAmount ?? 10}–${config.maxAmount ?? 200} 点。下一新轮生效。`;
 }
