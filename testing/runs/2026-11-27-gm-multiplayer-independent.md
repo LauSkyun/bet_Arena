@@ -1,6 +1,6 @@
 # GM 多人下注模拟独立验收
 
-2026-11-27，功能卡 #57。[验收时的需求 v0.1](https://github.com/LauSkyun/bet_Arena/blob/eaf1d640da7b70f1afa0742d3e64f21124cdc4b7/requirements/10-gm-multiplayer/requirement.md) · [当前需求](../../requirements/10-gm-multiplayer/requirement.md) · [用例](../cases/gm-multiplayer-2026-11-27.xmind) · [陪练下注、恢复及导出规则](../../knowledge/features/08-shared-arena.md#dev-多人下注模拟)。独验候选 24682b3，合入 develop 的运行版本 eaf1d64。候选与合并结果分别跑完 130 项 Node 测试，全部通过。
+2026-11-27，功能卡 #57。[验收时的需求 v0.1](https://github.com/LauSkyun/bet_Arena/blob/eaf1d640da7b70f1afa0742d3e64f21124cdc4b7/requirements/10-gm-multiplayer/requirement.md) · [当前需求](../../requirements/10-gm-multiplayer/requirement.md) · [规则 2 用例](https://github.com/LauSkyun/bet_Arena/blob/b0dca0f83627d2a93cda4a1a2408a40478a8efd3/testing/cases/gm-multiplayer-2026-11-27.xmind) · [陪练下注、恢复及导出规则](../../knowledge/features/08-shared-arena.md#dev-多人下注模拟)。独验候选 24682b3，合入 develop 的运行版本 eaf1d64。候选与合并结果分别跑完 130 项 Node 测试，全部通过。
 
 | 用例 | 实测结果 |
 | --- | --- |
@@ -35,7 +35,7 @@
 
 ## GM57-06 真人与陪练平分奖池
 
-2026-12-14，在 `c683094` 上复核[陪练结算](../../requirements/10-gm-multiplayer/requirement.md#4-结算与账本隔离)与[奖池余数分配](../../requirements/09-player-pool/requirement.md#3-结算公式)。**陪练先押的 4 组中，最后 1 点都给了后押的真人。** 将陪练替换成同一时点下注的真人，最后 1 点就给了先押者。两种结果都满足总额守恒。真人和陪练之间的优先顺序待确认。
+2026-12-14，在 `c683094` 上复核[陪练结算](../../requirements/10-gm-multiplayer/requirement.md#4-结算与账本隔离)与[当时的余数分配规则](https://github.com/LauSkyun/bet_Arena/blob/b0dca0f83627d2a93cda4a1a2408a40478a8efd3/requirements/09-player-pool/requirement.md#3-结算公式)。**陪练先押的 4 组中，最后 1 点都给了后押的真人。** 将陪练替换成同一时点下注的真人，最后 1 点就给了先押者。两种结果都满足总额守恒。12 月 15 日确认新轮不再补点，详见[规则 3 对照](2026-12-15-player-pool-floor.md#真人与陪练)。
 
 ### 操作与实测
 
@@ -56,4 +56,4 @@
 
 ### 复跑与判读
 
-在项目根目录执行 `node testing/runs/gm-pool-order.mjs`。[脚本](gm-pool-order.mjs)校验金额、重试、重启和真人对照组的顺序。`playerCredit` 是甲的实际入账，`byTime` 是按首次确认时间分配时甲应得的金额。`differences` 统计两者不同的组数，本次为 4。脚本正常退出只表示已确定的检查通过，混合组的差异单独报告。原因见[两张表的读取顺序](../../requirements/09-player-pool/implementation.md#真人与陪练的分配顺序)。
+复现本节时在 `b0dca0f` 的根目录执行 `node testing/runs/gm-pool-order.mjs`。[当时的脚本](https://github.com/LauSkyun/bet_Arena/blob/b0dca0f83627d2a93cda4a1a2408a40478a8efd3/testing/runs/gm-pool-order.mjs)校验金额、重试、重启和真人对照组的顺序。`playerCredit` 是甲的实际入账，`byTime` 是按首次确认时间分配时甲应得的金额。`differences` 统计两者不同的组数，本次为 4。脚本正常退出只表示已确定的检查通过，混合组的差异单独报告。原因见[两张表的读取顺序](../../requirements/09-player-pool/implementation.md#真人与陪练的分配顺序)。

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { botPlan, defaultGmConfig, validateGmConfig } from './gm-bots.mjs';
+import { botPlan, defaultGmConfig, poolMode, validateGmConfig } from './gm-bots.mjs';
 import { battleDataFor, battleDataReport } from '../prototype-playtest/battle-data.mjs';
 import { betting, confirmBet, maxReferenceThreshold } from '../prototype-playtest/betting.mjs';
 import { winningCredit } from '../prototype-playtest/returns.mjs';
@@ -8,7 +8,12 @@ import { groundProfile } from '../prototype-playtest/profiles.mjs';
 import { advance, newSession, timeline } from '../prototype-playtest/round.mjs';
 import { betDataReport, newRoundArchive, recordBattleFrames, recoverBetEntries, saveBattleSnapshot } from '../prototype-playtest/round-archive.mjs';
 import { settleSession } from '../prototype-playtest/settlement.mjs';
-import { playerPoolRules, poolPending, poolRatesFor, settlePlayerPool } from '../prototype-playtest/settlement-pool.mjs';
+import { isPoolRule, playerPoolRules, poolPending, poolRatesFor, settlePlayerPool } from '../prototype-playtest/settlement-pool.mjs';
+
+// 会话级设置只供下一新建轮次使用，已有轮次只认各自的规则。
+function nextRoundConfig(gmConfig) {
+  return { gmConfig, settlementRules: gmConfig.settlementMode === poolMode ? playerPoolRules : undefined };
+}
 
 const day = 86_400_000;
 const parse = (row) => row ? JSON.parse(row.data) : null;
@@ -114,13 +119,13 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
     for (const { side, amount } of receipts) stakes[side] += amount;
     const teams = Object.fromEntries(Object.entries(round.teams).map(([side, team]) => [side, { ...team, player: stakes[side] }]));
     // 奖池成池与否、展示倍率用服务器的公共实扣合计判定，不随个人票据改写。
-    const poolView = round.settlementRules === playerPoolRules
+    const poolView = isPoolRule(round.settlementRules)
       ? { rates: poolRatesFor(round.teams), pending: poolPending(round.teams) } : null;
     return { ...round, teams, receipts, poolView, snapshot: round.snapshot ? { ...round.snapshot, teams, stakes, receipts } : null };
   }
 
   function settleRound(state, round) {
-    if (hasArchive.get(round.number)) return;
+    if (hasArchive.get(round.number)) return round;
     const byAccount = new Map();
     for (const row of roundBets.all(round.number)) {
       const { receipt } = parse(row);
@@ -129,7 +134,7 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
       byAccount.get(row.uid).push(receipt);
     }
     const botRows = roundBotBets.all(round.number).filter((row) => parse(row).receipt);
-    if (!byAccount.size && !botRows.length) return;
+    if (!byAccount.size && !botRows.length) return round;
     // 奖池按全体真人账号＋陪练的已确认实扣计算，传给每个真人的结算共用同一份口径。
     const accounts = [];
     for (const [uid, receipts] of byAccount) {
@@ -140,15 +145,20 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
     for (const row of botRows) {
       accounts.push({ uid: row.request_id, red: row.side === 'red' ? row.amount : 0, blue: row.side === 'blue' ? row.amount : 0 });
     }
-    const isPool = round.snapshot?.settlementRules === playerPoolRules;
-    const poolResult = isPool ? settlePlayerPool(accounts, round.result.winner) : null;
+    const rules = round.snapshot.settlementRules;
     const winner = round.result.winner;
+    const poolResult = isPoolRule(rules) ? settlePlayerPool(accounts, winner, rules) : null;
+    if (rules === playerPoolRules) {
+      // advance 只看到全场合计，无法逐人取整。观战和归档共用本轮实际分账后的公共结果。
+      const result = spectatorResult({ ...round.result, pool: poolResult.detail }, 0);
+      round = { ...round, result };
+    }
     const rates = round.snapshot?.rates;
     // 陪练赢款只在模拟侧入账，不写入任何真人余额或历史。
     // 奖池档按奖池分配；旧倍率档按封盘冻结倍率核入账，平局/作废退本金。
     const sim = botRows.map((row) => {
       let credit;
-      if (isPool) credit = poolResult.byUid.get(row.request_id) ?? 0;
+      if (poolResult) credit = poolResult.byUid.get(row.request_id) ?? 0;
       else if (winner === 'draw' || winner === 'void') credit = row.amount;
       else credit = row.side === winner && rates?.[winner] != null ? winningCredit(row.amount, rates[winner]) : 0;
       return { requestId: row.request_id, side: row.side, amount: row.amount, credit };
@@ -165,10 +175,11 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
     for (const [uid, receipts] of byAccount) {
       const { balance } = balanceFor.get(uid);
       const personal = personalRound({ ...round, result: null }, receipts);
-      const settled = settleSession({ balance, round: personal }, round.result, round.result.settledAt, round.result.settledAt, { accounts, uid });
+      const settled = settleSession({ balance, round: personal }, round.result, round.result.settledAt, round.result.settledAt, { poolResult, uid });
       setHistory.run(uid, round.number, JSON.stringify(settled.round.result));
       setBalance.run(settled.balance, uid);
     }
+    return round;
   }
 
   // 陪练计划只取该轮冻结的 gmConfig：升级途中的当前轮没有轮内配置，按原状跑完，新配置只供下一轮。
@@ -200,7 +211,9 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
     });
     if (moved === current) return current;
     const state = { ...moved, round: withReferenceEffects(moved.round), balance: 0, previous: null };
-    if (state.round.result && (state.round.number !== current.round.number || !current.round.result)) settleRound(state, state.round);
+    if (state.round.result && (state.round.number !== current.round.number || !current.round.result)) {
+      state.round = settleRound(state, state.round);
+    }
     save.run(JSON.stringify(state));
     return state;
   }
@@ -232,9 +245,7 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
       const config = validateGmConfig(value);
       if (!config) return { error: '配置不合法：结算档位、开关、人数与金额范围需符合要求。' };
       const state = parse(load.get());
-      const settlementRules = config.settlementMode === playerPoolRules ? playerPoolRules : undefined;
-      const patch = { gmConfig: config, ...(settlementRules === undefined ? { settlementRules: undefined } : { settlementRules }) };
-      save.run(JSON.stringify({ ...state, ...patch, balance: 0 }));
+      save.run(JSON.stringify({ ...state, ...nextRoundConfig(config), balance: 0 }));
       return { gmConfig: config, roundNumber: state.round.number + 1 };
     });
   }
@@ -269,11 +280,10 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
       const state = newSession(randomUUID(), now, undefined, seed, durations, undefined, groundProfile, undefined, playerPoolRules, defaultGmConfig);
       db.prepare('INSERT OR IGNORE INTO arena VALUES (1, ?)').run(JSON.stringify({ ...state, balance: 0 }));
     } else {
-      // 旧库升级：仅真正没有 gmConfig 的旧库补默认并启用规则 2；
-      // 已有 gmConfig 的库尊重 GM 设定的 settlementMode（旧倍率即 settlementRules 缺省），重启不得翻转。
       const state = parse(existing);
-      if (!state.gmConfig) {
-        save.run(JSON.stringify({ ...state, gmConfig: defaultGmConfig, settlementRules: playerPoolRules }));
+      const next = nextRoundConfig(state.gmConfig ?? defaultGmConfig);
+      if (!state.gmConfig || state.settlementRules !== next.settlementRules) {
+        save.run(JSON.stringify({ ...state, ...next }));
       }
     }
   });
@@ -303,10 +313,7 @@ export function openArena(path, { clock = Date.now, durations, seed, gmKey, gmUs
       if (!config) return { error: '配置不合法：结算档位、开关、人数与金额范围需符合要求。' };
       return transaction(() => {
         const state = parse(load.get());
-        const settlementRules = config.settlementMode === playerPoolRules ? playerPoolRules : undefined;
-        const patch = { gmConfig: config, ...(settlementRules === undefined ? { settlementRules: undefined } : { settlementRules }) };
-        const next = { ...state, ...patch };
-        save.run(JSON.stringify({ ...next, balance: 0 }));
+        save.run(JSON.stringify({ ...state, ...nextRoundConfig(config), balance: 0 }));
         return { gmConfig: config, roundNumber: state.round.number + 1 };
       });
     },

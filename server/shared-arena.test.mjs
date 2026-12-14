@@ -156,11 +156,11 @@ test('new rounds use the player prize pool: two accounts get 195, one account bo
     arena.bet(b.token, req(b, 'blue', 100));
     now = timeline(arena.state(a.token).session.round).lock + 1;
     const sealed = arena.state(a.token).session.round;
-    assert.equal(sealed.snapshot.settlementRules, 2);
+    assert.equal(sealed.snapshot.settlementRules, 3);
     now = timeline(sealed).finish;
     const ra = arena.state(a.token).session.round.result;
     const rb = arena.state(b.token).session.round.result;
-    assert.equal(ra.settlementRules, 2);
+    assert.equal(ra.settlementRules, 3);
     assert.deepEqual([ra.pool.red, ra.pool.blue, ra.pool.rake, ra.pool.distributable], [100, 100, 5, 95]);
     const winner = ra.winner;
     assert.ok(['red', 'blue'].includes(winner), `decisive winner expected, got ${winner}`);
@@ -170,7 +170,7 @@ test('new rounds use the player prize pool: two accounts get 195, one account bo
     assert.equal(loserCredit, 0);
     // history carries the pool rule detail.
     const entry = arena.history(a.token).entries[0];
-    assert.equal(entry.settlementRules, 2);
+    assert.equal(entry.settlementRules, 3);
     assert.equal(entry.pool.rake, 5);
   } finally { arena.close(); }
 });
@@ -193,7 +193,7 @@ test('one account bets both sides: decisive round credits 195 with net -5', () =
       assert.equal(result.credit, 195);
       assert.equal(result.net, -5);
     }
-    assert.equal(result.settlementRules, 2);
+    assert.equal(result.settlementRules, 3);
   } finally { arena.close(); }
 });
 

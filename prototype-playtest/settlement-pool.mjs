@@ -1,16 +1,23 @@
-// 多人测试积分奖池结算（settlementRules = 2，见 requirements/09-player-pool）。
+// 多人测试积分奖池结算（见 requirements/09-player-pool）。
 // 奖池只由玩家已确认实扣构成；系统投点只强化，不参与分配。
 
-export const playerPoolRules = 2;
+const legacyPoolRules = 2;
+export const playerPoolRules = 3;
 const rakePercent = 5n;
+
+export function isPoolRule(rules) {
+  return rules === legacyPoolRules || rules === playerPoolRules;
+}
 
 // accounts: [{ uid, red, blue }] —— 每账号本轮已确认的胜/败两侧实扣（整数，非负数）。
 // winner: 'red' | 'blue' | 'draw' | 'void'。
 // 返回 { byUid: Map<uid, credit>, detail }。detail 为公共奖池口径，不含个人金额。
-export function settlePlayerPool(accounts, winner) {
+export function settlePlayerPool(accounts, winner, rules = playerPoolRules) {
   const redTotal = accounts.reduce((sum, { red }) => sum + red, 0);
   const blueTotal = accounts.reduce((sum, { blue }) => sum + blue, 0);
   const detail = { red: redTotal, blue: blueTotal, winnerPool: 0, loserPool: 0, rake: 0, distributable: 0 };
+
+  if (rules === playerPoolRules) detail.undistributed = 0;
 
   // 退款：平局/作废，或只有一边有玩家实扣（对侧只有系统参照投入也一样全退）。
   if (winner === 'draw' || winner === 'void' || redTotal === 0 || blueTotal === 0) {
@@ -26,31 +33,30 @@ export function settlePlayerPool(accounts, winner) {
   const distributable = loserPool - rake;
   Object.assign(detail, { winnerPool, loserPool, rake, distributable });
 
-  // 每个有胜方实扣的账号：本金 s + 基础份额 q，余数 m 用于排序。
-  const shares = [];
+  const byUid = new Map();
+  const remainders = [];
   let allocated = 0;
+  const denominator = BigInt(winnerPool);
   for (const [index, account] of accounts.entries()) {
     const principal = account[winSide];
-    if (principal <= 0) continue;
     const numerator = BigInt(distributable) * BigInt(principal);
-    const denominator = BigInt(winnerPool);
-    const base = Number(numerator / denominator);
-    const remainder = numerator % denominator;
-    allocated += base;
-    shares.push({ uid: account.uid, principal, base, remainder, index });
+    const share = Number(numerator / denominator);
+    allocated += share;
+    byUid.set(account.uid, principal + share);
+    if (rules === legacyPoolRules && principal > 0) {
+      remainders.push({ uid: account.uid, remainder: numerator % denominator, index });
+    }
   }
 
-  // 余数降序分配 e 个余额点；余数相同按首次确认序（index），再按 UID 兜底。
   const leftover = distributable - allocated;
-  shares.sort((a, b) => {
-    if (a.remainder !== b.remainder) return a.remainder > b.remainder ? -1 : 1;
-    if (a.index !== b.index) return a.index - b.index;
-    return String(a.uid) < String(b.uid) ? -1 : String(a.uid) > String(b.uid) ? 1 : 0;
-  });
-  for (let i = 0; i < leftover && i < shares.length; i++) shares[i].base += 1;
-
-  const byUid = new Map(accounts.map(({ uid }) => [uid, 0]));
-  for (const share of shares) byUid.set(share.uid, share.principal + share.base);
+  if (rules === legacyPoolRules) {
+    // 仅升级前已开的规则 2 轮次保留补点，传入顺序即原服务读取顺序。
+    remainders.sort((a, b) => a.remainder === b.remainder
+      ? a.index - b.index : a.remainder > b.remainder ? -1 : 1);
+    for (const { uid } of remainders.slice(0, leftover)) byUid.set(uid, byUid.get(uid) + 1);
+  } else {
+    detail.undistributed = leftover;
+  }
   return { byUid, detail };
 }
 

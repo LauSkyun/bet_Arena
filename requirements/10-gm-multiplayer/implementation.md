@@ -3,7 +3,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 首版 | 2026-11-27，`24682b3` 合入 `eaf1d64` |
-| 需求 | [现行需求 v0.3](requirement.md) · [首版验收与下载复核](../../testing/runs/2026-11-27-gm-multiplayer-independent.md) |
+| 需求 | [现行需求 v0.4](requirement.md) · [首版验收与下载复核](../../testing/runs/2026-11-27-gm-multiplayer-independent.md) |
 | 基线 | develop `6e3b6be`（含奖池规则 2） |
 | 候选分支 | `feat/57-gm-multiplayer` |
 
@@ -18,12 +18,12 @@
 
 ## 配置生效与版本
 
-- `gmConfig` 存会话级，当前轮冻结在 `round.gmConfig`，下一新建轮才用新值；`settlementMode=2` 映射 `settlementRules=2`，`=1` 映射缺省（旧倍率）。
-- 旧库升级：仅当库无 `gmConfig` 时补默认配置并启用规则 2；已有 `gmConfig` 的库尊重 GM 设定，重启不翻转结算模式。
+- `gmConfig` 存会话级，当前轮冻结在 `round.gmConfig`，下一新建轮才用新值。#59 保留 GM 两档配置，`settlementMode=2` 对应新轮 `settlementRules=3`，`=1` 对应缺省（旧倍率）。
+- 旧库升级：仅当库无 `gmConfig` 时补默认配置。已有配置沿用 GM 选择，重启不改变已开轮次。
 
 ## 结算口径
 
-- 奖池档（规则 2）：真人与陪练实扣共同成池，按 `settlePlayerPool` 分配；陪练入账写 `sim`。当真人与陪练的分成余数相同时，当前实现先给真人补点，见[分配顺序及待确认项](../09-player-pool/implementation.md#真人与陪练的分配顺序)。
+- 奖池档下，真人与陪练实扣共同成池，陪练入账写 `sim`。新轮未发余点见公共 `pool.undistributed`。规则 2 旧轮沿用[原有分配顺序](../09-player-pool/implementation.md#真人与陪练的分配顺序)。
 - 旧倍率档：按封盘冻结倍率 `winningCredit(amount, rates[side])` 核陪练入账，平局/作废退本金，负方为 0。
 - 真人余额/历史只按真人账号结算；陪练不建账号、不扣真人余额、不落真人历史。
 
@@ -39,6 +39,8 @@
 
 ## 自测与边界
 
-- 130 项 Node 测试通过（GM 权限、确定性、账本隔离、重启跨封盘、旧倍率陪练入账与退款、跨轮追赶、去回执、公共总投闸门、升级途中当前轮不提前下注、逐笔 effects 连续/补跑一致）。
+- [规则 3 独立复验](../../testing/runs/2026-12-15-player-pool-floor.md)覆盖两档结算、陪练与真人分账、观战下载和停机恢复。
+
+- 首版 130 项 Node 测试通过（GM 权限、确定性、账本隔离、重启跨封盘、旧倍率陪练入账与退款、跨轮追赶、去回执、公共总投闸门、升级途中当前轮不提前下注、逐笔 effects 连续/补跑一致）。
 - 边界：人数 1–5、金额下限≤上限、金额正整数、公共总投不超 `maxReferenceThreshold`、封盘后禁补单、重复请求唯一键去重。
 - 首版 HTTP 自测使用密钥。现行白名单与登录路径见[账号面板复验](../../testing/runs/2026-11-27-account-gm-independent.md)。

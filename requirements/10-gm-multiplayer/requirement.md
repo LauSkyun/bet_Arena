@@ -4,7 +4,7 @@
 | --- | --- |
 | 功能编号 | `10-gm-multiplayer` |
 | 状态 | 已验收 |
-| 版本 | v0.3 · 2026-12-13（澄清个人下载字段） |
+| 版本 | v0.4 · 2026-12-15（#59 奖池版本与未发余点） |
 | 负责人 | Danny |
 | 来源 | #game研讨会 msg=636d2b06 · 方案与确认 #game研讨会:#57（msg=1b292a58、222a7fb6、2dde4ce6） |
 | 关联 | [玩家实扣奖池](../09-player-pool/requirement.md)、[同局多人账号](../08-shared-arena/requirement.md)、[下注与封盘](../02-betting/requirement.md)、[账号 GM 面板](../11-gm-panel/requirement.md) |
@@ -30,7 +30,7 @@
 
 ## 4. 结算与账本隔离
 
-1. 奖池轮按[规则 2](../09-player-pool/requirement.md#3-结算公式)分配或退款。旧倍率轮按[封盘倍率与赛果](../05-settlement/requirement.md#2-结算时点与对象)结算真人和陪练。
+1. 奖池轮按[当轮奖池规则](../09-player-pool/requirement.md#3-结算公式)分配或退款。旧倍率轮按[封盘倍率与赛果](../05-settlement/requirement.md#2-结算时点与对象)结算真人和陪练。
 2. 每个真人账号只记录自己的入账、净变化、余额与历史。陪练的入账只写入该轮的 `sim` 模拟账本。
 3. 同种子连续运行与停机恢复的双边投入、封盘快照、真人账本和 `sim` 逐项一致。
 
@@ -43,7 +43,7 @@
    | `bet_log.entries` | `player` 只列本人请求，保留确认回执或拒绝原因。`bot` 和 `system` 分别标记陪练和系统参照投入。陪练事件保留阵营、金额、时点及强化效果，不附个人回执。 |
    | `battle_data.round.stakes` | 仅本人的红蓝实扣。观战者两侧均为 0。 |
    | `battle_data.round.totals`、`battle_data.round.rates` | 同一时点所有账号看到相同的两队总投和回报率。总投包含真人、陪练和系统参照投入。封盘后两项固定。 |
-   | `battle_log.settlement.pool` | 奖池轮结算后，红蓝池、胜负方池、抽成和可分额为公共数据，系统参照投入不入池。本金、分成和退款只对应本人，见[奖池明细](../09-player-pool/requirement.md#4-结果历史与导出)。旧倍率轮没有此字段。 |
+   | `battle_log.settlement.pool` | 奖池轮结算后，红蓝池、胜负方池、抽成、可分额和规则 3 的未发余点为公共数据，系统参照投入不入池。本金、分成和退款只对应本人，见[奖池明细](../09-player-pool/requirement.md#4-结果历史与导出)。旧倍率轮没有此字段。 |
    | `sim` | 结算后列出已确认的陪练投入与各笔模拟入账。 |
 
 2. 验收三场景：

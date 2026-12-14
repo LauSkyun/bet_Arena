@@ -1,12 +1,10 @@
 // dev GM 多人下注模拟的纯逻辑：配置校验、按轮确定性计划、到期事件应用。
 // 陪练走 confirmBet 同一套 invest/封盘路径，但不建账号、不扣真人余额、不落真人历史。
 
-
-import { playerPoolRules } from '../prototype-playtest/settlement-pool.mjs';
-
-// settlementMode: 2 = 奖池规则（playerPoolRules），1 = 旧倍率；默认奖池，模拟默认关。
+// GM 档位独立于轮次结算版本：1 旧倍率，2 奖池。
+export const poolMode = 2;
 export const defaultGmConfig = Object.freeze({
-  settlementMode: playerPoolRules,
+  settlementMode: poolMode,
   botEnabled: false,
   botCount: 3,
   minAmount: 10,
@@ -16,7 +14,7 @@ export const defaultGmConfig = Object.freeze({
 export function validateGmConfig(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const settlementMode = value.settlementMode;
-  if (settlementMode !== 1 && settlementMode !== playerPoolRules) return null;
+  if (settlementMode !== 1 && settlementMode !== poolMode) return null;
   if (typeof value.botEnabled !== 'boolean') return null;
   if (!Number.isSafeInteger(value.botCount) || value.botCount < 1 || value.botCount > 5) return null;
   if (!Number.isSafeInteger(value.minAmount) || !Number.isSafeInteger(value.maxAmount)) return null;

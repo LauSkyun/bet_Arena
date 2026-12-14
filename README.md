@@ -10,6 +10,8 @@
 
 [`v2.1.1`](https://github.com/LauSkyun/bet_Arena/tree/v2.1.1) 在地面版基础上发布同局多人、账号历史、奖池和白名单账号 GM 设置。使用工作脑已有的多人实例时，在工作脑上打开 <http://127.0.0.1:8798/> 登录。自行部署时，在该版本根目录用 Node.js 24 运行 `node server/http.mjs`，默认入口为 <http://localhost:8780/>。输入同一试玩用户名可续接余额与历史。[启动说明](requirements/08-shared-arena/implementation.md) · [整合版测试档案](testing/README.md#v211-多人奖池整合版)
 
+`develop` 的新奖池轮已改为按人向下取整，未发余点单列。`v2.1.1` 仍按旧规则分完余点。[新旧轮次对照](testing/runs/2026-12-15-player-pool-floor.md)
+
 ## 已发布的 V1.1.0
 
 在本机用测试积分支持红队或蓝队，累计投入推动建营和升级。封盘后，兵营在六边形棋盘上自动出兵，按拆基地或终局占格决定胜负，再按封盘回报率结算。
