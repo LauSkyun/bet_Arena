@@ -9,6 +9,10 @@
 3. `settleRound` 按真人 UID 汇总已确认的红蓝投入，逐一加入有回执的陪练。系统参照只影响队伍总投和强化。[奖池函数](../../prototype-playtest/settlement-pool.mjs)按封盘版本以 BigInt 计算[各人分成](requirement.md#3-结算公式)，新轮的公共差额写入 `pool.undistributed`，退款记 0。
 4. 规则 3 以逐人计算的公共金额替换轮次推进时的合计试算，观战者的个人字段为 0。[个人结算](../../prototype-playtest/settlement.mjs)与陪练账本 `sim` 读取同一份分账结果。服务在同一事务内写历史、余额和整轮存档。[下载](../10-gm-multiplayer/requirement.md#5-导出与验收)复用当轮结果，观战者不留个人历史。
 
+## 回报率从哪里取
+
+`personalRound` 用原始的公共实扣调用 [`poolRatesFor`](../../prototype-playtest/settlement-pool.mjs)，将结果放入 `poolView`。页面和战局包在封盘前读取该值，封盘后读取 `snapshot.rates`。旧倍率轮用 [`returnsFor`](../../prototype-playtest/returns.mjs) 读取两队总投。[展示公式](requirement.md#奖池展示回报率)和[同组下注对照](../../testing/runs/2026-12-15-pool-rates.md)可用于复核这两条路径。
+
 ## 真人与陪练的分配顺序
 
 `c683094` 的 `settleRound` 先按 `bets.rowid` 读取真人回执，以每个账号首次确认的顺序汇总，再追加 `bot_bets` 中按确认时间读取的陪练。`settlePlayerPool` 对相同余数按传入顺序分配剩余点数。两张表没有共用的行号。陪练比真人先确认且两者余数相同时，真人仍排在前面。
@@ -24,5 +28,5 @@
 
 ## 验收与复测
 
-- [IT24-09-01 至 08](../../testing/cases/player-pool-2026-11-27.xmind)覆盖双边、观战、退款、非整除分配、拆单合并和旧库续轮。[独立验收及结算复核](../../testing/runs/2026-11-27-player-pool-independent.md)保留首轮返工、合入版本和余数样例。
+- [IT24-09-01 至 10](../../testing/cases/player-pool-2026-11-27.xmind)覆盖双边、观战、退款、非整除分配、拆单合并、旧库续轮和回报率。[独立验收及结算复核](../../testing/runs/2026-11-27-player-pool-independent.md)保留首轮返工、合入版本和余数样例。
 - [奖池函数测试](../../prototype-playtest/settlement-pool.test.mjs)核对分配与守恒。[同局服务测试](../../server/shared-arena.test.mjs)核对公共回报率、个人历史和下载。[功能知识](../../knowledge/features/05-settlement.md#同局多人奖池结算规则-3)

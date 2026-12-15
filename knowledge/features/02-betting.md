@@ -2,7 +2,9 @@
 
 ## 当前行为
 
-新建或确认重置为 10,000 测试积分。红蓝可分别投入，余额约束有效投入。系统和本人投入分开，封盘保存各队实扣、阵容及回执。
+匿名版新建或确认重置后有 10,000 测试积分。账号版只在首次登录时发放，重登保留余额。红蓝可分别投入，封盘固定两队总投、本人实扣、阵容和回报率。
+
+核对封盘时，先看本轮用哪种结算。两队总投都含系统参照，只有[旧倍率](../../requirements/05-settlement/requirement.md#1-回报率)用总投算百分比。[奖池轮](../../requirements/09-player-pool/requirement.md#奖池展示回报率)按真人和陪练的确认实扣计算。只增加系统投入时，队伍总投会变，奖池回报率保持原值。见[三账号对照](../../testing/runs/2026-12-15-pool-rates.md)。
 
 - [当前需求](../../requirements/02-betting/requirement.md) · [实现记录](../../requirements/02-betting/implementation.md)
 - [整合代码入口](../../prototype-playtest/betting.mjs) · [首轮用例](../../testing/cases/milestone-1.xmind) · [首轮实测](../../testing/runs/2026-11-22-milestone-1.md)
