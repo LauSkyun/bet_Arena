@@ -52,7 +52,7 @@
 
 ## 同局多人奖池结算
 
-[需求](../requirements/09-player-pool/requirement.md) · [实现记录](../requirements/09-player-pool/implementation.md) · [IT24-09-01 至 08](cases/player-pool-2026-11-27.xmind) · [规则 2 独立验收](runs/2026-11-27-player-pool-independent.md) · [规则 3 逐人取整与升级](runs/2026-12-15-player-pool-floor.md)
+[需求](../requirements/09-player-pool/requirement.md) · [实现记录](../requirements/09-player-pool/implementation.md) · [IT24-09-01 至 10](cases/player-pool-2026-11-27.xmind) · [规则 2 独立验收](runs/2026-11-27-player-pool-independent.md) · [规则 3 逐人取整与升级](runs/2026-12-15-player-pool-floor.md) · [奖池与旧倍率的封盘回报率对照](runs/2026-12-15-pool-rates.md)
 
 ## 账号 GM 面板
 
