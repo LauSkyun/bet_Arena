@@ -28,5 +28,5 @@
 
 ## 验收与复测
 
-- [IT24-09-01 至 10](../../testing/cases/player-pool-2026-11-27.xmind)覆盖双边、观战、退款、非整除分配、拆单合并、旧库续轮和回报率。[独立验收及结算复核](../../testing/runs/2026-11-27-player-pool-independent.md)保留首轮返工、合入版本和余数样例。
+- [IT24-09-01 至 14](../../testing/cases/player-pool-2026-11-27.xmind)覆盖双边、观战、退款、非整除分配、拆单合并、旧库续轮、回报率和[个人结果展示](../../testing/runs/2026-12-16-result-ui.md)。[独立验收及结算复核](../../testing/runs/2026-11-27-player-pool-independent.md)保留首轮返工、合入版本和余数样例。
 - [奖池函数测试](../../prototype-playtest/settlement-pool.test.mjs)核对分配与守恒。[同局服务测试](../../server/shared-arena.test.mjs)核对公共回报率、个人历史和下载。[功能知识](../../knowledge/features/05-settlement.md#同局多人奖池结算规则-3)
