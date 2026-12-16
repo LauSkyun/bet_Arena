@@ -85,3 +85,11 @@ GM 顶部进入独立重播页。封盘 `bet-arena/battle-data` v1 使用保存�
 ## #54 · 兵营品质名称着色
 
 兵营标记与清单统一调用 `board-display.mjs` 的 `barracksName`。着色沿用存档品质，地面「金」用橙色。导出的 `battle_log.barracks` 可携带冻结品质，旧文件缺品质时回到白色。普通匿名和账号使用同一渲染，GM 布阵与重播按对应快照显示。[开发验证](../../testing/runs/2026-11-26-barracks-quality.md)
+
+## 2026-12-16 · 结算明细与上一轮摘要复核
+
+[竞技场页面](../../prototype-playtest/app.mjs)用封盘数据更新队伍回报率，再从本轮结果读取本人入账。旧倍率轮仅对胜方有实扣的人显示锁定回报率。奖池轮根据公共胜方池是否为零显示分成或退回金额，按结果中是否有 `undistributed` 区分旧局和新局。数值为 0 时仍显示该字段。
+
+[账号服务](../../server/shared-arena.mjs)按当前账号和上一轮轮号查个人历史。上一轮只观战时没有摘要。[匿名轮次](../../prototype-playtest/round.mjs)直接保留刚结束一轮的结果，包括观战轮。两个入口均在本轮结果出现时隐藏上一轮摘要。
+
+[界面条款](requirement.md#结果与上一轮摘要) · [四账号与匿名对照](../../testing/runs/2026-12-16-result-ui.md) · [功能知识](../../knowledge/features/06-arena-ui.md#核对个人结果)
