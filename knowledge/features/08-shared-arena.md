@@ -10,6 +10,14 @@
 
 [同浏览器双标签复验](../../testing/runs/2026-11-25-shared-arena-tab-session-independent.md)
 
+## 在选单里找不到旧局
+
+先确认当前标签的账号和目标轮次是否有本人实扣。若只是观战，当局可下载，换轮后不会生成个人记录。若本人有实扣，去「我的历史」点「加载更早记录」查找。竞技场选单只读历史首页。刚结算时刷新，「当局」可能已占首页的一条，选单里就只剩 19 个旧局。
+
+比对同一账号的两份下载时，先核文件类型和轮号。选旧局后应点「下载完整战局包」。点「下载当局 JSON」会拿到当前轮的快照。要核实到账，用完整包的 `battle_log.settlement` 对照历史行中的返还、净收益和余额。
+
+[选轮与历史](../../requirements/08-shared-arena/requirement.md#下载完整战局包) · [IT22-08-09 至 12](../../testing/cases/shared-arena-2026-11-25.xmind) · [23 轮对照](../../testing/runs/2026-12-17-account-archives.md)
+
 ## dev 多人下注模拟
 
 GM 保存的配置从下一新建轮次生效。升级时已开盘的旧轮维持原规则。跨轮恢复按计划时点交错处理陪练和系统投入。陪练在奖池轮参与分配，在旧倍率轮按封盘倍率结算，入账都记在模拟账本。[模块需求](../../requirements/10-gm-multiplayer/requirement.md) · [独立验收](../../testing/runs/2026-11-27-gm-multiplayer-independent.md)
