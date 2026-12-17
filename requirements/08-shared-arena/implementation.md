@@ -2,10 +2,10 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 对应需求 | [08-shared-arena v0.3](requirement.md) |
+| 对应需求 | [08-shared-arena v0.4](requirement.md) |
 | 实现范围 | HTTP 试玩服务、SQLite、普通竞技场账号入口、个人历史和 GM 文件导入 |
 | 分支 | `feat/44-shared-arena`，开发自测见运行记录 |
-| 日期 | 2026-11-25 |
+| 日期 | 2026-11-25 首版，2026-12-17 补验两处下载入口 |
 
 ## 可运行入口
 
@@ -26,3 +26,13 @@ node server/http.mjs
 历史与下载使用当前标签的会话。页面恢复可见时重新查询该会话。待确认下注仅会在本页账号匹配时重试。升级后原登录页须重新输入原用户名，原 SQLite 的 UID、余额、下注、结算与档案可直接续用。[独立登录开发复测](../../testing/runs/2026-11-25-shared-arena.md#同浏览器标签独立登录复测)
 
 下注记录在 SQLite 原有 `bets.data` 中附加首次请求时点。导出保留确认和拒绝，按 UID 读取。旧回执可恢复确认时间，缺失的拒绝时点和系统强化保留为空并标记流水不完整。[归档复测](../../testing/runs/2026-11-25-shared-arena.md#本人拒绝记录复测)
+
+## 账号选轮与历史翻页
+
+[同局服务](../../server/shared-arena.mjs)按 UID 查已结算记录。每次按轮号降序取至多 21 条，返回前 20 条。若有第 21 条，`next` 取第 20 条的轮号。[历史页](../../prototype-playtest/shared-history.mjs)把这个轮号作为 `before`，追加轮号更小的记录。例如首页最后一条是第 4 轮，本人第 3 轮只观战，翻页直接接第 2 轮。
+
+[账号客户端](../../prototype-playtest/shared-client.mjs)的 `archiveRoundNumbers` 只读历史首页。[竞技场](../../prototype-playtest/app.mjs)按账号和当前轮号复用选单，过滤当前轮号并单列「当局」。同一轮收起再展开会沿用已取列表。刷新或换轮后重新读取，若当局已经结算，旧局选项可能比结算前少一项。
+
+「下载当局 JSON」从页面正在展示的轮次生成快照。「下载完整战局包」与历史行的「下载」均由 `exportArchivedRound` 按账号和轮号读取，字段见[账号下载对照](../10-gm-multiplayer/requirement.md#5-导出与验收)。
+
+[选轮规则](requirement.md#下载完整战局包) · [两版本实测](../../testing/runs/2026-12-17-account-archives.md)

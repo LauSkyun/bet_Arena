@@ -40,6 +40,8 @@
 
 [#44 需求与验收拆分](../requirements/08-shared-arena/requirement.md#4-交付顺序与验收) · [开发实测](runs/2026-11-25-shared-arena.md) · [IT22 XMind](cases/shared-arena-2026-11-25.xmind) · [独立验收](runs/2026-11-25-shared-arena-independent.md) · [双标签复验](runs/2026-11-25-shared-arena-tab-session-independent.md)
 
+[战局下载入口](../requirements/06-arena-ui/requirement.md#4-战局复现数据) · [个人历史与存档选轮](../requirements/08-shared-arena/requirement.md#下载完整战局包) · [IT22-08-09 至 12](cases/shared-arena-2026-11-25.xmind) · [两版本 23 轮下载实测](runs/2026-12-17-account-archives.md) · [旧局查找方法](../knowledge/features/08-shared-arena.md#在选单里找不到旧局)
+
 ## 早期里程碑与回归
 
 - [里程碑 1 分析](analysis/milestone-1.md) · [第一次反馈](analysis/milestone-1-iteration-2026-11-23.md) · [第二次反馈](analysis/milestone-1-second-feedback-2026-11-23.md)
