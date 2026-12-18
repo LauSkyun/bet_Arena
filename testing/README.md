@@ -59,3 +59,5 @@
 ## 账号 GM 面板
 
 [需求](../requirements/11-gm-panel/requirement.md) · [实现记录](../requirements/11-gm-panel/implementation.md) · [面板 XMind](cases/account-gm-2026-11-27.xmind) · [独立验收](runs/2026-11-27-account-gm-independent.md)
+
+[保存与回读](../requirements/11-gm-panel/requirement.md#保存与回读) · [GM58-05 至 08](cases/account-gm-2026-11-27.xmind) · [两版本保存失败与跨轮实测](runs/2026-12-18-gm-settings.md) · [核对保存结果](../knowledge/features/08-shared-arena.md#怎么确认-gm-设置是否保存)
