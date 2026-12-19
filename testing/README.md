@@ -52,6 +52,8 @@
 
 [需求](../requirements/10-gm-multiplayer/requirement.md) · [实现记录](../requirements/10-gm-multiplayer/implementation.md) · [GM57-01 至 06](cases/gm-multiplayer-2026-11-27.xmind) · [独立验收](runs/2026-11-27-gm-multiplayer-independent.md) · [同轮三账号下载对照](runs/2026-11-27-gm-multiplayer-independent.md#gm57-05-同轮三账号下载对照) · [旧轮补点对照](runs/2026-11-27-gm-multiplayer-independent.md#gm57-06-真人与陪练平分奖池) · [逐人取整后的复验](runs/2026-12-15-player-pool-floor.md#真人与陪练) · [白名单权限复验](#账号-gm-面板)
 
+[账号版单笔投入限额](../requirements/02-betting/requirement.md#账号版单笔投入限额) · [GM57-07 至 09](cases/gm-multiplayer-2026-11-27.xmind) · [真人、陪练和系统投点的两版对照](runs/2026-12-19-bet-limit.md) · [排查陪练笔数](../knowledge/features/08-shared-arena.md#陪练人数和流水笔数对不上)
+
 ## 同局多人奖池结算
 
 [需求](../requirements/09-player-pool/requirement.md) · [实现记录](../requirements/09-player-pool/implementation.md) · [IT24-09-01 至 14](cases/player-pool-2026-11-27.xmind) · [规则 2 独立验收](runs/2026-11-27-player-pool-independent.md) · [规则 3 逐人取整与升级](runs/2026-12-15-player-pool-floor.md) · [奖池与旧倍率的封盘回报率对照](runs/2026-12-15-pool-rates.md) · [结果栏与上一轮摘要](../requirements/06-arena-ui/requirement.md#结果与上一轮摘要) · [四账号、旧局续接与匿名观战实测](runs/2026-12-16-result-ui.md)
