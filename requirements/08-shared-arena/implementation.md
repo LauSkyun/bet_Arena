@@ -2,10 +2,10 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 对应需求 | [08-shared-arena v0.4](requirement.md) |
+| 对应需求 | [08-shared-arena v0.5](requirement.md) |
 | 实现范围 | HTTP 试玩服务、SQLite、普通竞技场账号入口、个人历史和 GM 文件导入 |
 | 分支 | `feat/44-shared-arena`，开发自测见运行记录 |
-| 日期 | 2026-11-25 首版，2026-12-17 补验两处下载入口 |
+| 日期 | 2026-11-25 首版，2026-12-17 补验两处下载入口，2026-12-20 补验断线恢复 |
 
 ## 可运行入口
 
@@ -26,6 +26,16 @@ node server/http.mjs
 历史与下载使用当前标签的会话。页面恢复可见时重新查询该会话。待确认下注仅会在本页账号匹配时重试。升级后原登录页须重新输入原用户名，原 SQLite 的 UID、余额、下注、结算与档案可直接续用。[独立登录开发复测](../../testing/runs/2026-11-25-shared-arena.md#同浏览器标签独立登录复测)
 
 下注记录在 SQLite 原有 `bets.data` 中附加首次请求时点。导出保留确认和拒绝，按 UID 读取。旧回执可恢复确认时间，缺失的拒绝时点和系统强化保留为空并标记流水不完整。[归档复测](../../testing/runs/2026-11-25-shared-arena.md#本人拒绝记录复测)
+
+## 待确认下注如何恢复
+
+[竞技场页面](../../prototype-playtest/app.mjs)在提交前把请求保留在本标签的 `sessionStorage`。恢复时先同步当前账号和轮次。账号相符才把原请求交给[账号客户端](../../prototype-playtest/shared-client.mjs)。这里的 `archivedBetResult` 会再次调用 `POST /api/bets`。匿名版的[本地查询](../../prototype-playtest/storage.mjs)使用只读事务。
+
+[同局服务](../../server/shared-arena.mjs)在 `bet` 中校验账号和参数后，先按 `(uid, round, request_id)` 查 `bets`。已有相同记录时返回原回执或原错误，并带 `replayed: true`。没有记录才检查截止时间、总投与余额。导出时 `bet_log.entries` 中本人的 `elapsedMs` 取首次记录的请求时间相对原轮开盘的偏移。
+
+回执可以来自上一轮，响应中的 `session` 则是当前轮。复核时分别看原请求的 `roundNumber` 和 `session.round.number`。现有页面的跨轮提示未标原轮号，见[显示问题与复测步骤](../../testing/runs/2026-12-20-account-retry.md#核账与显示问题)。
+
+[原单规则](requirement.md#断线后核对原单) · [IT22-08-13 至 17](../../testing/cases/shared-arena-2026-11-25.xmind) · [两版七组实测](../../testing/runs/2026-12-20-account-retry.md)
 
 ## 账号选轮与历史翻页
 
