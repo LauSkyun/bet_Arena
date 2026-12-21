@@ -2,10 +2,10 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 对应需求 | [08-shared-arena v0.5](requirement.md) |
+| 对应需求 | [08-shared-arena v0.6](requirement.md) |
 | 实现范围 | HTTP 试玩服务、SQLite、普通竞技场账号入口、个人历史和 GM 文件导入 |
 | 分支 | `feat/44-shared-arena`，开发自测见运行记录 |
-| 日期 | 2026-11-25 首版，2026-12-17 补验两处下载入口，2026-12-20 补验断线恢复 |
+| 日期 | 2026-11-25 首版，2026-12-17 补验两处下载入口，2026-12-20 补验断线恢复，2026-12-21 补验结算后的拒绝流水 |
 
 ## 可运行入口
 
@@ -46,3 +46,9 @@ node server/http.mjs
 「下载当局 JSON」从页面正在展示的轮次生成快照。「下载完整战局包」与历史行的「下载」均由 `exportArchivedRound` 按账号和轮号读取，字段见[账号下载对照](../10-gm-multiplayer/requirement.md#5-导出与验收)。
 
 [选轮规则](requirement.md#下载完整战局包) · [两版本实测](../../testing/runs/2026-12-17-account-archives.md)
+
+### 结算后重新导出的数据来源
+
+[同局服务](../../server/shared-arena.mjs)在 `settleRound` 保存公共战局和参与者的个人结算。每次调用 `archive`，还会通过 `personalBets` 按当前账号和目标轮号重新读取 `bets`，再由 `archiveEntries` 组装 `bet_log.entries`。因此，结算后才首次记入的截止拒绝会出现在下一份下载里。它不含确认回执，不会被 `acceptedReceipts` 计入本人实扣，也不会重算历史。
+
+[同轮下载规则](requirement.md#已结算轮的两次下载) · [IT22-08-18 至 20](../../testing/cases/shared-arena-2026-11-25.xmind) · [恢复前后文件比对](../../testing/runs/2026-12-21-archive-retry.md)

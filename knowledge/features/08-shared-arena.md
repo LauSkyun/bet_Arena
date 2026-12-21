@@ -18,6 +18,15 @@
 
 [原单规则](../../requirements/08-shared-arena/requirement.md#断线后核对原单) · [IT22-08-13 至 17](../../testing/cases/shared-arena-2026-11-25.xmind) · [跨轮提示实测](../../testing/runs/2026-12-20-account-retry.md#核账与显示问题)
 
+## 为什么重下同一局会多一笔流水
+
+先确认两份都是同一版本、同一账号和同一轮的完整包。若两次下载之间有断线页恢复，按下面两步核对。
+
+1. 查 `bet_log.entries` 多出的本人请求。看 `requestedRoundNumber` 和 `requestId`，再看 `accepted` 与拒绝原因。如果第 1 轮点的蓝队 50 到第 2 轮才首次送达，流水仍记在第 1 轮。`elapsedMs` 可以大于整轮时长。已处理的原单重试不会再添一笔。
+2. 对照实扣和结算。上例只应新增一条截止拒绝记录。`battle_data.round.stakes`、公共战斗帧和 `battle_log.settlement` 都应相同。若实扣、赛果或入账也变了，保留两份原件和下载顺序，按异常核查。
+
+[两次下载的条件](../../requirements/08-shared-arena/requirement.md#已结算轮的两次下载) · [两版文件与账本对照](../../testing/runs/2026-12-21-archive-retry.md#文件与账本核对)
+
 ## 在选单里找不到旧局
 
 先确认当前标签的账号和目标轮次是否有本人实扣。若只是观战，当局可下载，换轮后不会生成个人记录。若本人有实扣，去「我的历史」点「加载更早记录」查找。竞技场选单只读历史首页。刚结算时刷新，「当局」可能已占首页的一条，选单里就只剩 19 个旧局。
